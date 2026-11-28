@@ -72,7 +72,6 @@
       ''
     ).trim();
 
-    // Jika akun tidak punya password tersimpan, tolak login demi keamanan
     if (!stored) return false;
     if (stored === plainPassword) return true;
 
@@ -92,7 +91,7 @@
   async function handleLogin(input, init) {
     const body = await parseBody(input, init);
     const identifier = String(
-      body.username || body.email || body.id || body.kode || body.user || ''
+      body.username || body.email || body.id || body.kode || body.user || body.no || ''
     ).trim();
     const password = String(body.password || '');
 
@@ -108,16 +107,18 @@
     const matched = (accounts || []).find((row) => {
       const extra = row && typeof row.data === 'object' && row.data ? row.data : {};
       const candidates = [
+        row.no,
         row.username,
         row.email,
         row.id,
         row.kode,
+        extra.no,
         extra.username,
         extra.email,
         extra.kode,
         extra.nama
       ]
-        .filter(Boolean)
+        .filter((v) => v !== undefined && v !== null && v !== '')
         .map((v) => String(v).trim().toLowerCase());
       return candidates.includes(identifier.toLowerCase());
     });
@@ -132,18 +133,21 @@
     }
 
     const extra = matched && typeof matched.data === 'object' && matched.data ? matched.data : {};
+    const roleValue = matched.peran || matched.role || extra.peran || extra.role || 'admin';
     const userObj = {
-      id: matched.id,
+      id: matched.id ?? matched.no,
+      no: matched.no,
       username: matched.username || extra.username || identifier,
       nama: matched.nama || extra.nama || identifier,
-      role: matched.role || extra.role || 'admin',
+      peran: roleValue,
+      role: roleValue,
       kelas: matched.kelas || extra.kelas || '',
       data: extra
     };
 
     try {
       await db.from('sesi_login').insert([{
-        id_akun: matched.id || null,
+        id_akun: matched.id ?? matched.no ?? null,
         data: { user: userObj, login_at: new Date().toISOString() }
       }]);
     } catch (_) {
