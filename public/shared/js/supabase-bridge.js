@@ -1,6 +1,6 @@
 (function () {
   const SUPABASE_URL = 'https://ubleraaeflzlfgyubtpe.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVibGVyYWFlZmx6bGZneXVidHBlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjUzODYsImV4cCI6MjExMTQ0MTM4Nn0.8qSEKQt-Z5yA05CxItiOoYUtW0enBJhQNkbmxmSvLWA';
+  const SUPABASE_ANON_KEY = 'sb_publishable_I37PLBOmrJ9M-C-eYk99Lg_khrbv1C-';
 
   if (!window.supabase || !window.supabase.createClient) {
     console.error('[supabase-bridge] SDK @supabase/supabase-js belum dimuat.');
