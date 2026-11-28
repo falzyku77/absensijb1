@@ -1,4 +1,4 @@
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),$=s=>document.querySelector(s),api=(u,o)=>fetch(u,o).then(r=>{if(r.status==401){location='/login/?habis=1';throw 0}return r.json()});let info,stu=[];
+const escAdm=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),$=s=>document.querySelector(s),api=(u,o)=>fetch(u,o).then(r=>{if(r.status==401){location='/login/?habis=1';throw 0}return r.json()});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.t).classList.add('on');if(b.dataset.t=='scan')$('#code').focus()});
 let fv=Date.now();const thumb=s=>s.foto?`<img class="th" src="/api/foto/${s.id}?v=${fv}" loading="lazy" alt="">`:`<span class="th">${esc(s.nama.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</span>`;
 const row=s=>`<tr><td><b>${esc(s.nama)}</b></td><td>${esc(s.kelas)}</td><td>${esc(s.jurusan)}</td><td>${esc(s.time||'')}${s.telat?' <b style="color:#b3372f">Terlambat</b>':''}</td></tr>`;
