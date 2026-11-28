@@ -1,0 +1,21 @@
+{
+  "name": "absensi-sekolah",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "log": "node log.js",
+    "db:migrate": "node db/migrate-json-to-pg.js",
+    "db:export": "node db/export-pg-to-json.js",
+    "db:cek": "node db/cek.js",
+    "backup": "node backup.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "express": "^4.19.2",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4",
+    "selfsigned": "^2.4.1",
+    "pg": "^8.13.0"
+  }
+}

@@ -1,0 +1,61 @@
+DATABASE: JSON (bawaan) ATAU POSTGRESQL / SUPABASE
+===================================================
+Aplikasi punya DUA mode penyimpanan. Kodenya sama; yang berbeda hanya tempat data disimpan.
+
+MODE 1 - FILE JSON  (bawaan, cocok untuk komputer sekolah)
+  Semua data ada di SATU folder:  data/
+     data.json       siswa + absensi            akun.json     akun admin/guru/OSIS
+     sekolah.json    izin, poin, laporan, SP    jadwal.json   jam absen
+     kartu.json      warna kartu                suara/        pengaturan & berkas suara
+     uploads/        foto siswa & bukti         backup/       cadangan harian
+     rekap/          rekap Excel otomatis       aktivitas.log jejak aktivitas
+     sessions.json   sesi login (hanya hash token)
+  File lama di folder aplikasi dipindahkan OTOMATIS ke data/ saat aplikasi pertama dijalankan.
+
+MODE 2 - POSTGRESQL / SUPABASE  (untuk online)
+  Data siswa, absensi, akun, izin, pelanggaran, laporan, SP, notifikasi, pengaturan, sesi login,
+  dan jejak aktivitas disimpan di tabel PostgreSQL (lihat db/schema.sql).
+  Foto/bukti/suara tetap berupa berkas di data/uploads dan data/suara (pindahkan ke Supabase Storage nanti bila perlu).
+
+LANGKAH PINDAH KE SUPABASE
+  1. Buat project di supabase.com. Catat password database yang Anda buat.
+  2. Project Settings > Database > Connection string > pilih "URI". Salin, ganti [YOUR-PASSWORD].
+     (Pilih "Session pooler" bila jaringan hanya IPv4; "Direct connection" bila server Anda mendukung IPv6.)
+  3. Di folder aplikasi: salin .env.example menjadi .env, lalu isi:
+         DB_DRIVER=postgres
+         DATABASE_URL=postgresql://postgres.xxxx:PASSWORD@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres
+  4. npm install                      (memasang driver "pg")
+  5. npm run db:cek                   (cek koneksi; tabel dibuat otomatis)
+  6. npm run db:migrate               (pindahkan seluruh data JSON ke database; ada tabel perbandingan jumlah)
+  7. Jalankan aplikasi seperti biasa (JALANKAN.bat / npm start). Banner menampilkan "PostgreSQL / Supabase".
+  File JSON lama TIDAK dihapus, jadi bisa kembali ke mode 1 dengan DB_DRIVER=json.
+  Opsi migrasi:  --timpa (hapus isi database lalu isi ulang)   --gabung (gabungkan ke data yang ada)
+
+KEMBALI / CADANGAN
+  npm run db:export                   ekspor isi database ke data/export-pg-TANGGAL/*.json
+  npm run backup                      cadangan lengkap (data + foto) ke data/backup/full-...
+  Supabase juga menyediakan cadangan harian sendiri (sesuai paket).
+
+KEAMANAN DATABASE
+  - File .env berisi password database: JANGAN dibagikan atau diunggah. (.gitignore sudah mengecualikannya.)
+  - Semua tabel memakai Row Level Security tanpa kebijakan: API publik Supabase (anon key) tidak bisa membaca data.
+    Aplikasi memakai koneksi Postgres langsung, jadi tetap berfungsi. JANGAN menambah kebijakan publik pada tabel ini.
+  - Password akun disimpan sebagai hash (scrypt), token sesi sebagai hash SHA-256.
+  - Data siswa adalah data pribadi anak: batasi siapa yang memegang akun admin dan akses ke dashboard Supabase.
+
+CARA KERJA & BATASAN (jujur)
+  - Data dimuat ke memori saat aplikasi start dan disimpan ke PostgreSQL di latar belakang, hanya baris yang berubah, tiap ~0,5 detik
+    dalam satu transaksi. Bila database tidak terjangkau, aplikasi tetap melayani dan mencoba menyimpan lagi tiap 5 detik.
+    Jika aplikasi mati MENDADAK (listrik padam) sebelum tersimpan, perubahan <1 detik terakhir dapat hilang.
+    Mematikan dengan Ctrl+C / menutup normal akan menyimpan semuanya dulu.
+  - Jalankan SATU proses aplikasi saja per database (jangan dua server sekaligus ke database yang sama).
+  - Database kosong tetapi ada JSON lama? Aplikasi mengingatkan agar menjalankan  npm run db:migrate.
+  - Perintah cek:  npm run db:cek   |   Admin: GET /api/db/status
+
+SESI LOGIN (keamanan)
+  - Token acak 256-bit; hanya hash-nya disimpan. Login baru = token baru. Logout mencabut sesi di server.
+  - Berakhir otomatis: 12 jam mutlak atau 120 menit tidak aktif. Maksimal 5 perangkat per akun.
+  - Bila jenis browser/OS berubah (cookie dicuri), sesi dicabut otomatis. Opsional ikat IP: SESSION_BIND_IP=1.
+  - Sesi tetap berlaku setelah server restart. Ganti password = sesi lain dikeluarkan.
+  - Menu "Keamanan Akun" (semua dashboard): lihat perangkat yang login & keluarkan. Admin: tab Akun > Sesi login aktif.
+  - Atur lewat .env: SESSION_ABS_HOURS, SESSION_IDLE_MIN, SESSION_MAX_PER_USER, SESSION_BIND_IP.

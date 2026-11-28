@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/akun.json
+data/data.json
+data/aktivitas.log
+data/*backup*
+data/*.bak
+uploads/*
+!uploads/.gitkeep
+*.log
+Thumbs.db
+.DS_Store
