@@ -1,3 +1,4 @@
+{
 var escAdm=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),esc=window.esc||escAdm,$=window.$||(s=>document.querySelector(s)),api=(u,o)=>fetch(u,o).then(r=>{if(r.status==401){location='/login/?habis=1';throw 0}return r.json()});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.t).classList.add('on');if(b.dataset.t=='scan')$('#code').focus()});
 let fv=Date.now();const thumb=s=>s.foto?`<img class="th" src="/api/foto/${s.id}?v=${fv}" loading="lazy" alt="">`:`<span class="th">${esc(s.nama.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</span>`;
@@ -227,3 +228,4 @@ function setView(v,go){const c=$('.cols');c.classList.toggle('v-hadir',v=='hadir
 document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.s)};
 document.querySelectorAll('.stat[data-f],.stat[data-v]').forEach(e=>e.onclick=()=>{if(e.dataset.v){setView('hadir',1);return}$('#sf').value=e.dataset.f;rsig='';report();setView('belum',1)});
 init();
+}
